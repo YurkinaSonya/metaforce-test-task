@@ -8,7 +8,7 @@ namespace VRArena.ArenaAuthoring
     [ExecuteAlways]
     public class ArenaGizmoDrawer : MonoBehaviour
     {
-        public ArenaProfile Profile;
+        public ArenaSceneBindings Bindings;
         public bool DrawWhenNotSelected = true;
 
         public Color BoundsColor = new Color(0.1f, 0.7f, 1f, 1f);
@@ -34,40 +34,46 @@ namespace VRArena.ArenaAuthoring
 
         private void DrawGizmosInternal()
         {
-            if (Profile == null || !Profile.IsConfigured())
+            if (Bindings == null || !Bindings.IsConfigured())
             {
                 return;
             }
 
-            Rect raw = Profile.GetRawBoundsRectXZ();
-            Rect inset = Profile.GetBoundsRectXZ();
-            float y = (Profile.CornerA.position.y + Profile.CornerB.position.y) * 0.5f;
+            ArenaProfile profile = Bindings.Profile;
+            if (profile == null)
+            {
+                return;
+            }
+
+            Rect raw = Bindings.GetRawBoundsRectXZ();
+            Rect inset = Bindings.GetBoundsRectXZ();
+            float y = (Bindings.CornerA.position.y + Bindings.CornerB.position.y) * 0.5f;
 
             DrawRectXZ(raw, y, BoundsColor);
             DrawRectXZ(inset, y, SafetyInsetColor);
 
-            if (Profile.SpawnBases != null)
+            if (Bindings.SpawnBases != null)
             {
                 Gizmos.color = SpawnBaseColor;
-                for (int i = 0; i < Profile.SpawnBases.Count; i++)
+                for (int i = 0; i < Bindings.SpawnBases.Count; i++)
                 {
-                    SpawnBaseRef baseRef = Profile.SpawnBases[i];
+                    SpawnBaseRef baseRef = Bindings.SpawnBases[i];
                     if (baseRef == null || baseRef.Transform == null)
                     {
                         continue;
                     }
 
                     Vector3 pos = baseRef.Transform.position;
-                    Vector2 size = baseRef.GetSizeXZ(Profile.SpawnBaseSize);
+                    Vector2 size = baseRef.GetSizeXZ(profile.SpawnBaseSize);
                     Gizmos.DrawWireCube(new Vector3(pos.x, y, pos.z), new Vector3(size.x, 0.05f, size.y));
                 }
             }
 
-            if (Profile.LayoutMode == LayoutMode.WithColumns)
+            if (profile.LayoutMode == LayoutMode.WithColumns)
             {
-                ArenaValidationContext ctx = new ArenaValidationContext(Profile, false);
+                ArenaValidationContext ctx = new ArenaValidationContext(profile, Bindings, false);
                 Gizmos.color = ColumnColor;
-                float radius = Mathf.Max(0f, Profile.ColumnFootprintRadius);
+                float radius = Mathf.Max(0f, profile.ColumnFootprintRadius);
                 for (int i = 0; i < ctx.Columns.Count; i++)
                 {
                     Vector3 pos = ctx.Columns[i].Position;

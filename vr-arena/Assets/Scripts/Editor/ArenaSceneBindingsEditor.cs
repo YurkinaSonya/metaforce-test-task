@@ -1,0 +1,122 @@
+﻿#if UNITY_EDITOR
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+namespace VRArena.ArenaAuthoring
+{
+    [CustomEditor(typeof(ArenaSceneBindings))]
+    public class ArenaSceneBindingsEditor : Editor
+    {
+        private SerializedProperty profileProp;
+        private SerializedProperty cornerAProp;
+        private SerializedProperty cornerBProp;
+        private SerializedProperty spawnBasesProp;
+        private SerializedProperty columnTransformsProp;
+
+        private void OnEnable()
+        {
+            profileProp = serializedObject.FindProperty("profile");
+            cornerAProp = serializedObject.FindProperty("cornerA");
+            cornerBProp = serializedObject.FindProperty("cornerB");
+            spawnBasesProp = serializedObject.FindProperty("spawnBases");
+            columnTransformsProp = serializedObject.FindProperty("columnTransforms");
+        }
+
+        public override void OnInspectorGUI()
+        {
+            serializedObject.Update();
+
+            EditorGUILayout.LabelField("Profile", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(profileProp);
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Arena Corners", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(cornerAProp);
+            EditorGUILayout.PropertyField(cornerBProp);
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Spawn Bases", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(spawnBasesProp, true);
+
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Columns", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(columnTransformsProp, true);
+
+            serializedObject.ApplyModifiedProperties();
+
+            ArenaSceneBindings bindings = (ArenaSceneBindings)target;
+            DrawComputedInfo(bindings);
+            DrawValidationReport(bindings);
+
+            EditorGUILayout.Space();
+            if (GUILayout.Button("Validate Now"))
+            {
+                bindings.ValidateAndCache(true);
+                Repaint();
+            }
+        }
+
+        private static void DrawComputedInfo(ArenaSceneBindings bindings)
+        {
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Computed Info", EditorStyles.boldLabel);
+
+            if (bindings == null || !bindings.IsConfigured())
+            {
+                EditorGUILayout.HelpBox("Assign a profile and both corners to compute bounds.", MessageType.Info);
+                return;
+            }
+
+            Rect raw = bindings.GetRawBoundsRectXZ();
+            Vector2 size = raw.size;
+            EditorGUILayout.LabelField("Derived Size (m)", $"{size.x:F2} x {size.y:F2}");
+
+            Vector3[] corners = bindings.GetWorldCornersXZ();
+            if (corners.Length == 4)
+            {
+                EditorGUILayout.Vector3Field("Corner 0", corners[0]);
+                EditorGUILayout.Vector3Field("Corner 1", corners[1]);
+                EditorGUILayout.Vector3Field("Corner 2", corners[2]);
+                EditorGUILayout.Vector3Field("Corner 3", corners[3]);
+            }
+
+            int spawnCount = bindings.SpawnBases != null ? bindings.SpawnBases.Count : 0;
+            EditorGUILayout.LabelField("Spawn Bases", spawnCount.ToString());
+        }
+
+        private static void DrawValidationReport(ArenaSceneBindings bindings)
+        {
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Validation Report", EditorStyles.boldLabel);
+
+            ValidationReport report = bindings != null ? bindings.LastValidationReport : null;
+            if (report == null)
+            {
+                EditorGUILayout.HelpBox("No validation report yet. Use Validate Now.", MessageType.Info);
+                return;
+            }
+
+            EditorGUILayout.HelpBox(report.BuildSummary(), MessageType.None);
+
+            IReadOnlyList<ValidationIssue> issues = report.Issues;
+            for (int i = 0; i < issues.Count; i++)
+            {
+                ValidationIssue issue = issues[i];
+                MessageType type = MessageType.Info;
+                switch (issue.Severity)
+                {
+                    case ValidationSeverity.Error:
+                        type = MessageType.Error;
+                        break;
+                    case ValidationSeverity.Warning:
+                        type = MessageType.Warning;
+                        break;
+                }
+
+                EditorGUILayout.HelpBox($"{issue.Code}: {issue.Message}", type);
+            }
+        }
+    }
+}
+#endif

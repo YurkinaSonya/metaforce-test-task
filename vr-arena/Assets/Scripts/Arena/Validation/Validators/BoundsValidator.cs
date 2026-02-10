@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace VRArena.ArenaAuthoring
@@ -9,14 +8,20 @@ namespace VRArena.ArenaAuthoring
 
         public void Validate(ArenaProfile profile, ArenaValidationContext ctx, ValidationReport report)
         {
-            if (profile.CornerA == null)
+            if (ctx.Bindings == null)
             {
-                report.Add(new ValidationIssue(ValidationSeverity.Error, "BOUNDS_CORNER_A_MISSING", "CornerA is not assigned.", profile));
+                report.Add(new ValidationIssue(ValidationSeverity.Error, "BINDINGS_NULL", "ArenaSceneBindings reference is null.", profile));
+                return;
             }
 
-            if (profile.CornerB == null)
+            if (ctx.Bindings.CornerA == null)
             {
-                report.Add(new ValidationIssue(ValidationSeverity.Error, "BOUNDS_CORNER_B_MISSING", "CornerB is not assigned.", profile));
+                report.Add(new ValidationIssue(ValidationSeverity.Error, "BOUNDS_CORNER_A_MISSING", "CornerA is not assigned.", ctx.Bindings));
+            }
+
+            if (ctx.Bindings.CornerB == null)
+            {
+                report.Add(new ValidationIssue(ValidationSeverity.Error, "BOUNDS_CORNER_B_MISSING", "CornerB is not assigned.", ctx.Bindings));
             }
 
             if (!ctx.IsConfigured)

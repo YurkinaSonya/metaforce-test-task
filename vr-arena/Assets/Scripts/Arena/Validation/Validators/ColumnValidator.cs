@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace VRArena.ArenaAuthoring
@@ -17,10 +16,10 @@ namespace VRArena.ArenaAuthoring
                         "ColumnPreset is set but LayoutMode is NoColumns.", profile));
                 }
 
-                if (profile.ColumnTransforms != null && profile.ColumnTransforms.Count > 0)
+                if (ctx.Bindings != null && ctx.Bindings.ColumnTransforms != null && ctx.Bindings.ColumnTransforms.Count > 0)
                 {
                     report.Add(new ValidationIssue(ValidationSeverity.Warning, "COLUMNS_TRANSFORMS_IGNORED",
-                        "ColumnTransforms are assigned but LayoutMode is NoColumns.", profile));
+                        "ColumnTransforms are assigned but LayoutMode is NoColumns.", ctx.Bindings));
                 }
 
                 return;
@@ -32,14 +31,14 @@ namespace VRArena.ArenaAuthoring
                     "ColumnFootprintRadius must be positive.", profile));
             }
 
-            if (profile.ColumnTransforms != null)
+            if (ctx.Bindings != null && ctx.Bindings.ColumnTransforms != null)
             {
-                for (int i = 0; i < profile.ColumnTransforms.Count; i++)
+                for (int i = 0; i < ctx.Bindings.ColumnTransforms.Count; i++)
                 {
-                    if (profile.ColumnTransforms[i] == null)
+                    if (ctx.Bindings.ColumnTransforms[i] == null)
                     {
                         report.Add(new ValidationIssue(ValidationSeverity.Warning, "COLUMNS_NULL_REF",
-                            "A column Transform reference is null.", profile));
+                            "A column Transform reference is null.", ctx.Bindings));
                     }
                 }
             }

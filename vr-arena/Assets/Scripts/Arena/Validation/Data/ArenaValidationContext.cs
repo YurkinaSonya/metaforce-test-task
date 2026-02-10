@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace VRArena.ArenaAuthoring
@@ -12,6 +12,7 @@ namespace VRArena.ArenaAuthoring
         private readonly List<ColumnInstance> columns;
 
         public ArenaProfile Profile { get; }
+        public ArenaSceneBindings Bindings { get; }
         public bool EditorFull { get; }
         public bool IsConfigured { get; }
         public Rect RawBoundsXZ { get; }
@@ -23,12 +24,13 @@ namespace VRArena.ArenaAuthoring
         public bool UsingColumnTransforms { get; private set; }
         public bool UsingColumnPreset { get; private set; }
 
-        public ArenaValidationContext(ArenaProfile profile, bool editorFull)
+        public ArenaValidationContext(ArenaProfile profile, ArenaSceneBindings bindings, bool editorFull)
         {
             Profile = profile;
+            Bindings = bindings;
             EditorFull = editorFull;
 
-            if (profile == null)
+            if (profile == null || bindings == null)
             {
                 spawnBases = EmptySpawnBases;
                 columns = EmptyColumns;
@@ -40,14 +42,14 @@ namespace VRArena.ArenaAuthoring
                 return;
             }
 
-            spawnBases = profile.SpawnBases ?? EmptySpawnBases;
+            spawnBases = bindings.SpawnBases ?? EmptySpawnBases;
             columns = new List<ColumnInstance>();
-            IsConfigured = profile.IsConfigured();
+            IsConfigured = bindings.CornerA != null && bindings.CornerB != null && profile != null;
 
             if (IsConfigured)
             {
-                Vector3 a = profile.CornerA.position;
-                Vector3 b = profile.CornerB.position;
+                Vector3 a = bindings.CornerA.position;
+                Vector3 b = bindings.CornerB.position;
                 ReferenceY = (a.y + b.y) * 0.5f;
                 RawBoundsXZ = ArenaMath.RectFromCornersXZ(a, b);
                 InsetBoundsXZ = ArenaMath.InsetRect(RawBoundsXZ, profile.SafetyInset);
@@ -66,13 +68,18 @@ namespace VRArena.ArenaAuthoring
 
         private void BuildColumns()
         {
+            if (Profile == null || Bindings == null)
+            {
+                return;
+            }
+
             if (Profile.LayoutMode != LayoutMode.WithColumns)
             {
                 return;
             }
 
             bool hasTransformColumns = false;
-            List<Transform> transforms = Profile.ColumnTransforms;
+            List<Transform> transforms = Bindings.ColumnTransforms;
             if (transforms != null)
             {
                 for (int i = 0; i < transforms.Count; i++)
@@ -121,5 +128,4 @@ namespace VRArena.ArenaAuthoring
             }
         }
     }
-
 }

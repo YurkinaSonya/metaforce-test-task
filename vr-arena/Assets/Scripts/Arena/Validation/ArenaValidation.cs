@@ -1,8 +1,12 @@
-﻿using System.Collections.Generic;
-using UnityEngine;
-
-namespace VRArena.ArenaAuthoring
+﻿namespace VRArena.ArenaAuthoring
 {
+    /*
+    Usage:
+    - Create an ArenaProfile asset via CreateAssetMenu.
+    - Assign it to ArenaSceneBindings on a scene object.
+    - Assign existing corner markers, spawn bases, and optional columns in the bindings.
+    - Validation runs in editor via OnValidate on the bindings, and can be run manually via ArenaValidation.Validate().
+    */
     public static class ArenaValidation
     {
         private static readonly IArenaValidator[] Validators =
@@ -12,7 +16,7 @@ namespace VRArena.ArenaAuthoring
             new ColumnValidator()
         };
 
-        public static ValidationReport Validate(ArenaProfile profile, bool editorFull = true)
+        public static ValidationReport Validate(ArenaProfile profile, ArenaSceneBindings bindings, bool editorFull = true)
         {
             ValidationReport report = new ValidationReport();
 
@@ -22,7 +26,24 @@ namespace VRArena.ArenaAuthoring
                 return report;
             }
 
-            ArenaValidationContext ctx = new ArenaValidationContext(profile, editorFull);
+            if (bindings == null)
+            {
+                report.Add(new ValidationIssue(ValidationSeverity.Error, "BINDINGS_NULL", "ArenaSceneBindings reference is null.", profile));
+                return report;
+            }
+
+            if (bindings.Profile != null && bindings.Profile != profile)
+            {
+                report.Add(new ValidationIssue(ValidationSeverity.Warning, "PROFILE_MISMATCH",
+                    "ArenaSceneBindings.Profile does not match the profile passed to validation.", bindings));
+            }
+            else if (bindings.Profile == null)
+            {
+                report.Add(new ValidationIssue(ValidationSeverity.Warning, "BINDINGS_PROFILE_MISSING",
+                    "ArenaSceneBindings.Profile is not assigned.", bindings));
+            }
+
+            ArenaValidationContext ctx = new ArenaValidationContext(profile, bindings, editorFull);
             for (int i = 0; i < Validators.Length; i++)
             {
                 Validators[i].Validate(profile, ctx, report);

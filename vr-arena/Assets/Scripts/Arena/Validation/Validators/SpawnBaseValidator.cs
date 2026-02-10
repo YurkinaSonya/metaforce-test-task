@@ -12,7 +12,7 @@ namespace VRArena.ArenaAuthoring
             IReadOnlyList<SpawnBaseRef> bases = ctx.SpawnBases;
             if (bases == null || bases.Count == 0)
             {
-                report.Add(new ValidationIssue(ValidationSeverity.Info, "SPAWN_BASES_EMPTY", "No spawn bases are assigned.", profile));
+                report.Add(new ValidationIssue(ValidationSeverity.Info, "SPAWN_BASES_EMPTY", "No spawn bases are assigned.", ctx.Bindings));
                 return;
             }
 
@@ -40,13 +40,13 @@ namespace VRArena.ArenaAuthoring
                 SpawnBaseRef baseRef = bases[i];
                 if (baseRef == null)
                 {
-                    report.Add(new ValidationIssue(ValidationSeverity.Error, "SPAWN_BASE_REF_NULL", "Spawn base entry is null.", profile));
+                    report.Add(new ValidationIssue(ValidationSeverity.Error, "SPAWN_BASE_REF_NULL", "Spawn base entry is null.", ctx.Bindings));
                     continue;
                 }
 
                 if (baseRef.Transform == null)
                 {
-                    report.Add(new ValidationIssue(ValidationSeverity.Error, "SPAWN_BASE_MISSING", "Spawn base Transform is not assigned.", profile));
+                    report.Add(new ValidationIssue(ValidationSeverity.Error, "SPAWN_BASE_MISSING", "Spawn base Transform is not assigned.", ctx.Bindings));
                     continue;
                 }
 
