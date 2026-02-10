@@ -124,8 +124,9 @@ namespace VRArena.ArenaAuthoring
                     columns.Add(new ColumnInstance(center, sizePreset, Profile));
                     break;
                 case ColumnPreset.Offset2:
-                    Vector2 offset = Profile.ColumnPresetOffset;
-                    Vector3 off3 = new Vector3(offset.x, 0f, offset.y);
+                    bool longIsX = RawBoundsXZ.width >= RawBoundsXZ.height;
+                    float offset = Profile.ColumnPresetOffset.x;
+                    Vector3 off3 = longIsX ? new Vector3(offset, 0f, 0f) : new Vector3(0f, 0f, offset);
                     columns.Add(new ColumnInstance(center + off3, sizePreset, Profile));
                     columns.Add(new ColumnInstance(center - off3, sizePreset, Profile));
                     break;
