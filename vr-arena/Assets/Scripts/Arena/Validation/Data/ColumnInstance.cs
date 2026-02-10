@@ -5,14 +5,20 @@ namespace VRArena.ArenaAuthoring
     public struct ColumnInstance
     {
         public Vector3 Position;
-        public float Radius;
+        public float SideLength;
         public UnityEngine.Object Context;
 
-        public ColumnInstance(Vector3 position, float radius, UnityEngine.Object context)
+        public ColumnInstance(Vector3 position, float sideLength, UnityEngine.Object context)
         {
             Position = position;
-            Radius = radius;
+            SideLength = sideLength;
             Context = context;
+        }
+
+        public Rect GetFootprintRectXZ()
+        {
+            float half = SideLength * 0.5f;
+            return new Rect(Position.x - half, Position.z - half, SideLength, SideLength);
         }
     }
 }

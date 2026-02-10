@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace VRArena.ArenaAuthoring
 {
@@ -30,7 +31,8 @@ namespace VRArena.ArenaAuthoring
 
         [Header("Columns")]
         [SerializeField] private ColumnPreset columnPreset = ColumnPreset.None;
-        [SerializeField] private float columnFootprintRadius = 0.25f;
+        [FormerlySerializedAs("columnFootprintRadius")]
+        [SerializeField] private float columnFootprintSize = 1f;
         [SerializeField] private Vector2 columnPresetOffset = new Vector2(2f, 0f);
 
         [Header("Authoring Flags")]
@@ -49,7 +51,7 @@ namespace VRArena.ArenaAuthoring
         public float MinDistanceBetweenBases { get => minDistanceBetweenBases; set => minDistanceBetweenBases = value; }
 
         public ColumnPreset ColumnPreset { get => columnPreset; set => columnPreset = value; }
-        public float ColumnFootprintRadius { get => columnFootprintRadius; set => columnFootprintRadius = value; }
+        public float ColumnFootprintSize { get => columnFootprintSize; set => columnFootprintSize = value; }
         public Vector2 ColumnPresetOffset { get => columnPresetOffset; set => columnPresetOffset = value; }
 
         public bool WarnOnLongSightlines { get => warnOnLongSightlines; set => warnOnLongSightlines = value; }
