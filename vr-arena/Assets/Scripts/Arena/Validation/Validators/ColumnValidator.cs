@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace VRArena.ArenaAuthoring
 {
@@ -16,10 +16,10 @@ namespace VRArena.ArenaAuthoring
                         "ColumnPreset is set but LayoutMode is NoColumns.", profile));
                 }
 
-                if (ctx.Bindings != null && ctx.Bindings.ColumnTransforms != null && ctx.Bindings.ColumnTransforms.Count > 0)
+                if (ctx.Bindings != null && ctx.Bindings.Columns != null && ctx.Bindings.Columns.Count > 0)
                 {
-                    report.Add(new ValidationIssue(ValidationSeverity.Warning, "COLUMNS_TRANSFORMS_IGNORED",
-                        "ColumnTransforms are assigned but LayoutMode is NoColumns.", ctx.Bindings));
+                    report.Add(new ValidationIssue(ValidationSeverity.Warning, "COLUMNS_MARKERS_IGNORED",
+                        "Column markers are assigned but LayoutMode is NoColumns.", ctx.Bindings));
                 }
 
                 return;
@@ -31,14 +31,14 @@ namespace VRArena.ArenaAuthoring
                     "ColumnFootprintRadius must be positive.", profile));
             }
 
-            if (ctx.Bindings != null && ctx.Bindings.ColumnTransforms != null)
+            if (ctx.Bindings != null && ctx.Bindings.Columns != null)
             {
-                for (int i = 0; i < ctx.Bindings.ColumnTransforms.Count; i++)
+                for (int i = 0; i < ctx.Bindings.Columns.Count; i++)
                 {
-                    if (ctx.Bindings.ColumnTransforms[i] == null)
+                    if (ctx.Bindings.Columns[i] == null)
                     {
                         report.Add(new ValidationIssue(ValidationSeverity.Warning, "COLUMNS_NULL_REF",
-                            "A column Transform reference is null.", ctx.Bindings));
+                            "A column marker reference is null.", ctx.Bindings));
                     }
                 }
             }
@@ -46,7 +46,7 @@ namespace VRArena.ArenaAuthoring
             if (ctx.Columns.Count == 0)
             {
                 report.Add(new ValidationIssue(ValidationSeverity.Error, "COLUMNS_MISSING",
-                    "LayoutMode is WithColumns but no column transforms or preset positions are available.", profile));
+                    "LayoutMode is WithColumns but no column markers or preset positions are available.", profile));
                 return;
             }
 
@@ -57,27 +57,30 @@ namespace VRArena.ArenaAuthoring
                 return;
             }
 
-            if (ctx.UsingColumnTransforms && profile.ColumnPreset != ColumnPreset.None)
+            if (ctx.UsingColumnMarkers && profile.ColumnPreset != ColumnPreset.None)
             {
                 report.Add(new ValidationIssue(ValidationSeverity.Info, "COLUMNS_PRESET_OVERRIDDEN",
-                    "ColumnTransforms are assigned; ColumnPreset positions are ignored.", profile));
-            }
-
-            Rect allowed = ArenaMath.InsetRect(ctx.InsetBoundsXZ, profile.ColumnFootprintRadius);
-            if (allowed.width <= 0f || allowed.height <= 0f)
-            {
-                report.Add(new ValidationIssue(ValidationSeverity.Error, "COLUMNS_BOUNDS_TOO_SMALL",
-                    "ColumnFootprintRadius is too large for the current play area.", profile));
+                    "Column markers are assigned; ColumnPreset positions are ignored.", profile));
             }
 
             for (int i = 0; i < ctx.Columns.Count; i++)
             {
-                Vector3 pos = ctx.Columns[i].Position;
+                ColumnInstance col = ctx.Columns[i];
+                float radius = Mathf.Max(0f, col.Radius);
+                Rect allowed = ArenaMath.InsetRect(ctx.InsetBoundsXZ, radius);
+                if (allowed.width <= 0f || allowed.height <= 0f)
+                {
+                    report.Add(new ValidationIssue(ValidationSeverity.Error, "COLUMNS_BOUNDS_TOO_SMALL",
+                        "Column footprint radius is too large for the current play area.", profile));
+                    break;
+                }
+
+                Vector3 pos = col.Position;
                 if (pos.x < allowed.xMin || pos.x > allowed.xMax || pos.z < allowed.yMin || pos.z > allowed.yMax)
                 {
                     report.Add(new ValidationIssue(ValidationSeverity.Error, "COLUMNS_OUT_OF_BOUNDS",
                         "A column footprint is outside the allowed bounds (including SafetyInset).",
-                        ctx.Columns[i].Context).WithPosition(pos));
+                        col.Context).WithPosition(pos));
                 }
             }
 
@@ -86,15 +89,16 @@ namespace VRArena.ArenaAuthoring
                 return;
             }
 
-            float minCenterDistance = profile.ColumnFootprintRadius * 2f;
             for (int i = 0; i < ctx.Columns.Count; i++)
             {
                 Vector2 a = new Vector2(ctx.Columns[i].Position.x, ctx.Columns[i].Position.z);
+                float ra = Mathf.Max(0f, ctx.Columns[i].Radius);
                 for (int j = i + 1; j < ctx.Columns.Count; j++)
                 {
                     Vector2 b = new Vector2(ctx.Columns[j].Position.x, ctx.Columns[j].Position.z);
+                    float rb = Mathf.Max(0f, ctx.Columns[j].Radius);
                     float dist = Vector2.Distance(a, b);
-                    if (dist < minCenterDistance)
+                    if (dist < ra + rb)
                     {
                         report.Add(new ValidationIssue(ValidationSeverity.Error, "COLUMNS_OVERLAP",
                             "Column footprints overlap.", profile));
