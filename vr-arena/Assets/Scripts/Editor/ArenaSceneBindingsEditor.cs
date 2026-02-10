@@ -78,7 +78,6 @@ namespace VRArena.ArenaAuthoring
             }
 
             int spawnCount = bindings.SpawnBases != null ? bindings.SpawnBases.Count : 0;
-            EditorGUILayout.LabelField("Spawn Bases", spawnCount.ToString());
         }
 
         private static void DrawValidationReport(ArenaSceneBindings bindings)
