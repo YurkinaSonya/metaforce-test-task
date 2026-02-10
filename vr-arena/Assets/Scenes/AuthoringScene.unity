@@ -289,8 +289,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
+        type: 3}
       propertyPath: m_LocalPosition.x
-      value: -6.75
+      value: 3.75
       objectReference: {fileID: 0}
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
@@ -300,12 +310,12 @@ PrefabInstance:
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -10
+      value: 8.25
       objectReference: {fileID: 0}
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071068
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
@@ -315,7 +325,7 @@ PrefabInstance:
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.7071068
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
@@ -609,7 +619,7 @@ PrefabInstance:
     - target: {fileID: 8707355146541205683, guid: 5e903e798957eeb46b821ad677fe3522,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 8707355146541205683, guid: 5e903e798957eeb46b821ad677fe3522,
         type: 3}
@@ -619,7 +629,7 @@ PrefabInstance:
     - target: {fileID: 8707355146541205683, guid: 5e903e798957eeb46b821ad677fe3522,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -10
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 8707355146541205683, guid: 5e903e798957eeb46b821ad677fe3522,
         type: 3}
@@ -747,8 +757,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
+        type: 3}
+      propertyPath: m_LocalScale.z
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
+        type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3.25
+      value: -3.75
       objectReference: {fileID: 0}
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
@@ -758,12 +778,12 @@ PrefabInstance:
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
       propertyPath: m_LocalPosition.z
-      value: -10
+      value: -8.25
       objectReference: {fileID: 0}
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.7071068
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
@@ -773,7 +793,7 @@ PrefabInstance:
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.7071068
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7055534120476714535, guid: c54c04ce9e0ecb04fb6aa14c8b355bdb,
         type: 3}

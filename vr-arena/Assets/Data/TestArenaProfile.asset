@@ -19,7 +19,7 @@ MonoBehaviour:
   sizeToleranceMeters: 0.1
   spawnBaseSize: {x: 2, y: 3}
   spawnBaseSizeTolerance: 0.1
-  minSpawnDistanceFromBounds: 0.5
+  minSpawnDistanceFromBounds: 0
   minSpawnDistanceFromColumns: 0.5
   minDistanceBetweenBases: 0.5
   columnPreset: 0
