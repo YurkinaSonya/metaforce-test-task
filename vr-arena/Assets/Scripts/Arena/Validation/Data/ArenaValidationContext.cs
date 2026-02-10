@@ -5,10 +5,10 @@ namespace VRArena.ArenaAuthoring
 {
     public sealed class ArenaValidationContext
     {
-        private static readonly List<SpawnBaseRef> EmptySpawnBases = new List<SpawnBaseRef>();
+        private static readonly List<ArenaSpawnBaseMarker> EmptySpawnBases = new List<ArenaSpawnBaseMarker>();
         private static readonly List<ColumnInstance> EmptyColumns = new List<ColumnInstance>();
 
-        private readonly List<SpawnBaseRef> spawnBases;
+        private readonly List<ArenaSpawnBaseMarker> spawnBases;
         private readonly List<ColumnInstance> columns;
 
         public ArenaProfile Profile { get; }
@@ -19,9 +19,9 @@ namespace VRArena.ArenaAuthoring
         public Rect InsetBoundsXZ { get; }
         public Vector2 DerivedPlaySize { get; }
         public float ReferenceY { get; }
-        public IReadOnlyList<SpawnBaseRef> SpawnBases => spawnBases ?? EmptySpawnBases;
+        public IReadOnlyList<ArenaSpawnBaseMarker> SpawnBases => spawnBases ?? EmptySpawnBases;
         public IReadOnlyList<ColumnInstance> Columns => columns ?? EmptyColumns;
-        public bool UsingColumnTransforms { get; private set; }
+        public bool UsingColumnMarkers { get; private set; }
         public bool UsingColumnPreset { get; private set; }
 
         public ArenaValidationContext(ArenaProfile profile, ArenaSceneBindings bindings, bool editorFull)
@@ -44,12 +44,12 @@ namespace VRArena.ArenaAuthoring
 
             spawnBases = bindings.SpawnBases ?? EmptySpawnBases;
             columns = new List<ColumnInstance>();
-            IsConfigured = bindings.CornerA != null && bindings.CornerB != null && profile != null;
+            IsConfigured = bindings.CornerA != null && bindings.CornerB != null;
 
             if (IsConfigured)
             {
-                Vector3 a = bindings.CornerA.position;
-                Vector3 b = bindings.CornerB.position;
+                Vector3 a = bindings.CornerA.WorldPosition;
+                Vector3 b = bindings.CornerB.WorldPosition;
                 ReferenceY = (a.y + b.y) * 0.5f;
                 RawBoundsXZ = ArenaMath.RectFromCornersXZ(a, b);
                 InsetBoundsXZ = ArenaMath.InsetRect(RawBoundsXZ, profile.SafetyInset);
@@ -78,26 +78,27 @@ namespace VRArena.ArenaAuthoring
                 return;
             }
 
-            bool hasTransformColumns = false;
-            List<Transform> transforms = Bindings.ColumnTransforms;
-            if (transforms != null)
+            bool hasMarkers = false;
+            List<ArenaTrackingColumnMarker> markers = Bindings.Columns;
+            if (markers != null)
             {
-                for (int i = 0; i < transforms.Count; i++)
+                for (int i = 0; i < markers.Count; i++)
                 {
-                    Transform t = transforms[i];
-                    if (t == null)
+                    ArenaTrackingColumnMarker marker = markers[i];
+                    if (marker == null)
                     {
                         continue;
                     }
 
-                    columns.Add(new ColumnInstance(t.position, t));
-                    hasTransformColumns = true;
+                    float radius = marker.GetRadius(Profile);
+                    columns.Add(new ColumnInstance(marker.transform.position, radius, marker));
+                    hasMarkers = true;
                 }
             }
 
-            if (hasTransformColumns)
+            if (hasMarkers)
             {
-                UsingColumnTransforms = true;
+                UsingColumnMarkers = true;
                 return;
             }
 
@@ -112,18 +113,19 @@ namespace VRArena.ArenaAuthoring
             }
 
             UsingColumnPreset = true;
+            float radiusPreset = Mathf.Max(0f, Profile.ColumnFootprintRadius);
             Vector3 center = new Vector3(RawBoundsXZ.center.x, ReferenceY, RawBoundsXZ.center.y);
 
             switch (Profile.ColumnPreset)
             {
                 case ColumnPreset.Center1:
-                    columns.Add(new ColumnInstance(center, Profile));
+                    columns.Add(new ColumnInstance(center, radiusPreset, Profile));
                     break;
                 case ColumnPreset.Offset2:
                     Vector2 offset = Profile.ColumnPresetOffset;
                     Vector3 off3 = new Vector3(offset.x, 0f, offset.y);
-                    columns.Add(new ColumnInstance(center + off3, Profile));
-                    columns.Add(new ColumnInstance(center - off3, Profile));
+                    columns.Add(new ColumnInstance(center + off3, radiusPreset, Profile));
+                    columns.Add(new ColumnInstance(center - off3, radiusPreset, Profile));
                     break;
             }
         }

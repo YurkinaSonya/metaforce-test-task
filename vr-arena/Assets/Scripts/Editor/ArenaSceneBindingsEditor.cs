@@ -1,6 +1,7 @@
 ﻿#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace VRArena.ArenaAuthoring
@@ -12,7 +13,7 @@ namespace VRArena.ArenaAuthoring
         private SerializedProperty cornerAProp;
         private SerializedProperty cornerBProp;
         private SerializedProperty spawnBasesProp;
-        private SerializedProperty columnTransformsProp;
+        private SerializedProperty columnsProp;
 
         private void OnEnable()
         {
@@ -20,24 +21,28 @@ namespace VRArena.ArenaAuthoring
             cornerAProp = serializedObject.FindProperty("cornerA");
             cornerBProp = serializedObject.FindProperty("cornerB");
             spawnBasesProp = serializedObject.FindProperty("spawnBases");
-            columnTransformsProp = serializedObject.FindProperty("columnTransforms");
+            columnsProp = serializedObject.FindProperty("columns");
         }
 
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
 
+            EditorGUILayout.LabelField("Profile", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(profileProp);
 
             EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Arena Corners", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(cornerAProp);
             EditorGUILayout.PropertyField(cornerBProp);
 
             EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Spawn Bases", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(spawnBasesProp, true);
 
             EditorGUILayout.Space();
-            EditorGUILayout.PropertyField(columnTransformsProp, true);
+            EditorGUILayout.LabelField("Columns", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(columnsProp, true);
 
             serializedObject.ApplyModifiedProperties();
 
@@ -50,6 +55,52 @@ namespace VRArena.ArenaAuthoring
             {
                 bindings.ValidateAndCache(true);
                 Repaint();
+            }
+
+            if (GUILayout.Button("Apply Layout"))
+            {
+                RecordLayoutUndo(bindings);
+                bindings.ApplyLayout();
+                EditorSceneManager.MarkSceneDirty(bindings.gameObject.scene);
+                Repaint();
+            }
+        }
+
+        private static void RecordLayoutUndo(ArenaSceneBindings bindings)
+        {
+            if (bindings == null)
+            {
+                return;
+            }
+
+            List<Object> toRecord = new List<Object>();
+            if (bindings.SpawnBases != null)
+            {
+                for (int i = 0; i < bindings.SpawnBases.Count; i++)
+                {
+                    ArenaSpawnBaseMarker marker = bindings.SpawnBases[i];
+                    if (marker != null)
+                    {
+                        toRecord.Add(marker.transform);
+                    }
+                }
+            }
+
+            if (bindings.Columns != null)
+            {
+                for (int i = 0; i < bindings.Columns.Count; i++)
+                {
+                    ArenaTrackingColumnMarker marker = bindings.Columns[i];
+                    if (marker != null)
+                    {
+                        toRecord.Add(marker.transform);
+                    }
+                }
+            }
+
+            if (toRecord.Count > 0)
+            {
+                Undo.RecordObjects(toRecord.ToArray(), "Apply Arena Layout");
             }
         }
 
@@ -78,6 +129,9 @@ namespace VRArena.ArenaAuthoring
             }
 
             int spawnCount = bindings.SpawnBases != null ? bindings.SpawnBases.Count : 0;
+            int columnCount = bindings.Columns != null ? bindings.Columns.Count : 0;
+            EditorGUILayout.LabelField("Spawn Bases", spawnCount.ToString());
+            EditorGUILayout.LabelField("Columns", columnCount.ToString());
         }
 
         private static void DrawValidationReport(ArenaSceneBindings bindings)

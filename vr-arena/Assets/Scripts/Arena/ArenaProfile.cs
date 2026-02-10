@@ -2,6 +2,13 @@
 
 namespace VRArena.ArenaAuthoring
 {
+    /*
+    Usage:
+    - Create an ArenaProfile asset in the project.
+    - Assign it to ArenaSceneBindings in the scene.
+    - Assign existing corner markers, spawn base markers, and optional column markers in the bindings.
+    - Use "Apply Layout" to auto-place bases/columns, and "Validate Now" to verify.
+    */
     [CreateAssetMenu(menuName = "VR Arena/Arena Profile", fileName = "ArenaProfile")]
     public class ArenaProfile : ScriptableObject
     {

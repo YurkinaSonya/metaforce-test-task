@@ -47,7 +47,7 @@ namespace VRArena.ArenaAuthoring
 
             Rect raw = Bindings.GetRawBoundsRectXZ();
             Rect inset = Bindings.GetBoundsRectXZ();
-            float y = (Bindings.CornerA.position.y + Bindings.CornerB.position.y) * 0.5f;
+            float y = Bindings.GetReferenceY();
 
             DrawRectXZ(raw, y, BoundsColor);
             DrawRectXZ(inset, y, SafetyInsetColor);
@@ -57,14 +57,14 @@ namespace VRArena.ArenaAuthoring
                 Gizmos.color = SpawnBaseColor;
                 for (int i = 0; i < Bindings.SpawnBases.Count; i++)
                 {
-                    SpawnBaseRef baseRef = Bindings.SpawnBases[i];
-                    if (baseRef == null || baseRef.Transform == null)
+                    ArenaSpawnBaseMarker baseMarker = Bindings.SpawnBases[i];
+                    if (baseMarker == null)
                     {
                         continue;
                     }
 
-                    Vector3 pos = baseRef.Transform.position;
-                    Vector2 size = baseRef.GetSizeXZ(profile.SpawnBaseSize);
+                    Vector3 pos = baseMarker.transform.position;
+                    Vector2 size = baseMarker.GetSize(profile);
                     Gizmos.DrawWireCube(new Vector3(pos.x, y, pos.z), new Vector3(size.x, 0.05f, size.y));
                 }
             }
@@ -73,10 +73,10 @@ namespace VRArena.ArenaAuthoring
             {
                 ArenaValidationContext ctx = new ArenaValidationContext(profile, Bindings, false);
                 Gizmos.color = ColumnColor;
-                float radius = Mathf.Max(0f, profile.ColumnFootprintRadius);
                 for (int i = 0; i < ctx.Columns.Count; i++)
                 {
                     Vector3 pos = ctx.Columns[i].Position;
+                    float radius = ctx.Columns[i].Radius;
                     Gizmos.DrawWireSphere(new Vector3(pos.x, y, pos.z), radius);
                 }
             }

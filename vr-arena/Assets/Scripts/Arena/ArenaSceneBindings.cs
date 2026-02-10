@@ -4,6 +4,13 @@ using UnityEngine;
 
 namespace VRArena.ArenaAuthoring
 {
+    /*
+    Usage:
+    - Create an ArenaProfile asset via CreateAssetMenu.
+    - Assign it to ArenaSceneBindings on a scene object.
+    - Assign existing corner markers, spawn base markers, and optional column markers.
+    - Use "Apply Layout" to auto-place bases/columns, and "Validate Now" to verify.
+    */
     [ExecuteAlways]
     public class ArenaSceneBindings : MonoBehaviour
     {
@@ -11,22 +18,22 @@ namespace VRArena.ArenaAuthoring
         [SerializeField] private ArenaProfile profile;
 
         [Header("Arena Corners")]
-        [SerializeField] private Transform cornerA;
-        [SerializeField] private Transform cornerB;
+        [SerializeField] private ArenaCornerMarker cornerA;
+        [SerializeField] private ArenaCornerMarker cornerB;
 
         [Header("Spawn Bases")]
-        [SerializeField] private List<SpawnBaseRef> spawnBases = new List<SpawnBaseRef>();
+        [SerializeField] private List<ArenaSpawnBaseMarker> spawnBases = new List<ArenaSpawnBaseMarker>();
 
         [Header("Columns")]
-        [SerializeField] private List<Transform> columnTransforms = new List<Transform>();
+        [SerializeField] private List<ArenaTrackingColumnMarker> columns = new List<ArenaTrackingColumnMarker>();
 
         [NonSerialized] private ValidationReport lastValidationReport;
 
         public ArenaProfile Profile { get => profile; set => profile = value; }
-        public Transform CornerA { get => cornerA; set => cornerA = value; }
-        public Transform CornerB { get => cornerB; set => cornerB = value; }
-        public List<SpawnBaseRef> SpawnBases => spawnBases;
-        public List<Transform> ColumnTransforms => columnTransforms;
+        public ArenaCornerMarker CornerA { get => cornerA; set => cornerA = value; }
+        public ArenaCornerMarker CornerB { get => cornerB; set => cornerB = value; }
+        public List<ArenaSpawnBaseMarker> SpawnBases => spawnBases;
+        public List<ArenaTrackingColumnMarker> Columns => columns;
         public ValidationReport LastValidationReport => lastValidationReport;
 
         public bool IsConfigured()
@@ -41,7 +48,7 @@ namespace VRArena.ArenaAuthoring
                 return Rect.zero;
             }
 
-            return ArenaMath.RectFromCornersXZ(cornerA.position, cornerB.position);
+            return ArenaMath.RectFromCornersXZ(cornerA.WorldPosition, cornerB.WorldPosition);
         }
 
         public Rect GetBoundsRectXZ()
@@ -51,7 +58,7 @@ namespace VRArena.ArenaAuthoring
                 return Rect.zero;
             }
 
-            Rect raw = ArenaMath.RectFromCornersXZ(cornerA.position, cornerB.position);
+            Rect raw = ArenaMath.RectFromCornersXZ(cornerA.WorldPosition, cornerB.WorldPosition);
             return ArenaMath.InsetRect(raw, profile.SafetyInset);
         }
 
@@ -63,8 +70,105 @@ namespace VRArena.ArenaAuthoring
             }
 
             Rect rect = GetBoundsRectXZ();
-            float y = (cornerA.position.y + cornerB.position.y) * 0.5f;
+            float y = GetReferenceY();
             return ArenaMath.RectCornersXZ(rect, y);
+        }
+
+        public float GetReferenceY()
+        {
+            if (cornerA == null || cornerB == null)
+            {
+                return transform.position.y;
+            }
+
+            return (cornerA.WorldPosition.y + cornerB.WorldPosition.y) * 0.5f;
+        }
+
+        public ValidationReport ApplyLayout(bool placeSpawns = true, bool placeColumns = true)
+        {
+            if (!IsConfigured())
+            {
+                return ValidateAndCache(true);
+            }
+
+            Rect boundsRect = GetBoundsRectXZ();
+            float y = GetReferenceY();
+
+            if (placeSpawns && spawnBases != null)
+            {
+                for (int i = 0; i < spawnBases.Count; i++)
+                {
+                    ArenaSpawnBaseMarker marker = spawnBases[i];
+                    if (marker == null)
+                    {
+                        continue;
+                    }
+
+                    Vector2 size = marker.GetSize(profile);
+                    ArenaLayoutMath.LayoutTarget target = ArenaLayoutMath.ComputeSpawnBaseTarget(profile, boundsRect, size, marker.Team, marker.Slot);
+                    Vector3 pos = target.Position;
+                    pos.y = y;
+
+                    Rect allowed = ArenaMath.InsetRect(boundsRect, Mathf.Max(0f, profile.MinSpawnDistanceFromBounds));
+                    Rect allowedCenter = new Rect(
+                        allowed.xMin + size.x * 0.5f,
+                        allowed.yMin + size.y * 0.5f,
+                        allowed.width - size.x,
+                        allowed.height - size.y
+                    );
+                    if (allowedCenter.width > 0f && allowedCenter.height > 0f)
+                    {
+                        pos = ArenaLayoutMath.ClampPointToRectXZ(pos, allowedCenter);
+                    }
+
+                    marker.PlaceAt(pos, target.Rotation);
+                }
+            }
+
+            if (placeColumns && profile.LayoutMode == LayoutMode.WithColumns)
+            {
+                if (columns != null && columns.Count > 0)
+                {
+                    List<ArenaLayoutMath.LayoutTarget> targets = new List<ArenaLayoutMath.LayoutTarget>();
+                    ArenaLayoutMath.ComputeColumnTargets(profile, boundsRect, targets);
+
+                    for (int i = 0; i < columns.Count; i++)
+                    {
+                        if (i >= targets.Count)
+                        {
+                            break;
+                        }
+
+                        ArenaTrackingColumnMarker marker = columns[i];
+                        if (marker == null)
+                        {
+                            continue;
+                        }
+
+                        ArenaLayoutMath.LayoutTarget target = targets[i];
+                        Vector3 pos = target.Position;
+                        pos.y = y;
+
+                        float radius = marker.GetRadius(profile);
+                        Rect allowed = ArenaMath.InsetRect(boundsRect, radius);
+                        if (allowed.width > 0f && allowed.height > 0f)
+                        {
+                            pos = ArenaLayoutMath.ClampPointToRectXZ(pos, allowed);
+                        }
+
+                        float minFromBases = Mathf.Max(0f, profile.MinSpawnDistanceFromColumns) + radius;
+                        pos = ArenaLayoutMath.PushAwayFromBases(pos, minFromBases, spawnBases, profile);
+                        if (allowed.width > 0f && allowed.height > 0f)
+                        {
+                            pos = ArenaLayoutMath.ClampPointToRectXZ(pos, allowed);
+                        }
+
+                        marker.PlaceAt(pos, marker.transform.rotation);
+                    }
+                }
+            }
+
+            return ValidateAndCache(true);
         }
 
         public ValidationReport ValidateAndCache(bool editorFull)
