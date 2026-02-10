@@ -92,8 +92,8 @@ namespace VRArena.ArenaAuthoring
                         continue;
                     }
 
-                    float radius = marker.GetRadius(Profile);
-                    columns.Add(new ColumnInstance(marker.transform.position, radius, marker));
+                    float size = marker.GetSideLength(Profile);
+                    columns.Add(new ColumnInstance(marker.transform.position, size, marker));
                     hasMarkers = true;
                 }
             }
@@ -115,19 +115,19 @@ namespace VRArena.ArenaAuthoring
             }
 
             UsingColumnPreset = true;
-            float radiusPreset = Mathf.Max(0f, Profile.ColumnFootprintRadius);
+            float sizePreset = Mathf.Max(0f, Profile.ColumnFootprintSize);
             Vector3 center = new Vector3(RawBoundsXZ.center.x, ReferenceY, RawBoundsXZ.center.y);
 
             switch (Profile.ColumnPreset)
             {
                 case ColumnPreset.Center1:
-                    columns.Add(new ColumnInstance(center, radiusPreset, Profile));
+                    columns.Add(new ColumnInstance(center, sizePreset, Profile));
                     break;
                 case ColumnPreset.Offset2:
                     Vector2 offset = Profile.ColumnPresetOffset;
                     Vector3 off3 = new Vector3(offset.x, 0f, offset.y);
-                    columns.Add(new ColumnInstance(center + off3, radiusPreset, Profile));
-                    columns.Add(new ColumnInstance(center - off3, radiusPreset, Profile));
+                    columns.Add(new ColumnInstance(center + off3, sizePreset, Profile));
+                    columns.Add(new ColumnInstance(center - off3, sizePreset, Profile));
                     break;
             }
         }

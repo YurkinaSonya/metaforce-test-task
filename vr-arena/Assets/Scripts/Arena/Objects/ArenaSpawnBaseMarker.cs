@@ -13,6 +13,7 @@ namespace VRArena.ArenaAuthoring
         [SerializeField] private bool useOverrideSize = false;
         [SerializeField] private Vector2 overrideSize = new Vector2(2f, 3f);
 
+        public ArenaCornerId CornerId { get => team; set => team = value; }
         public ArenaCornerId Team { get => team; set => team = value; }
         public ArenaSpawnSlot Slot { get => slot; set => slot = value; }
         public bool UseOverrideSize { get => useOverrideSize; set => useOverrideSize = value; }

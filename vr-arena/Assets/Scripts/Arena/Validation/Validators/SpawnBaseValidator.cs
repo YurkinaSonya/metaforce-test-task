@@ -45,6 +45,17 @@ namespace VRArena.ArenaAuthoring
                     report.Add(new ValidationIssue(ValidationSeverity.Error, "SPAWN_BASE_REF_NULL", "Spawn base marker is null.", ctx.Bindings));
                     continue;
                 }
+                if (ctx.Bindings != null)
+                {
+                    Transform baseTransform = baseMarker.transform;
+                    if (ctx.Bindings.CornerA != null && ctx.Bindings.CornerA.transform == baseTransform ||
+                        ctx.Bindings.CornerB != null && ctx.Bindings.CornerB.transform == baseTransform)
+                    {
+                        report.Add(new ValidationIssue(ValidationSeverity.Error, "SPAWN_BASE_ON_CORNER",
+                            "Spawn base marker is assigned to a corner marker object.", baseMarker));
+                        continue;
+                    }
+                }
 
                 if (ctx.ApplyOverrides)
                 {
@@ -123,7 +134,8 @@ namespace VRArena.ArenaAuthoring
                     {
                         Vector3 colPos3 = ctx.Columns[c].Position;
                         Vector2 colPosXZ = new Vector2(colPos3.x, colPos3.z);
-                        float required = baseRadius + ctx.Columns[c].Radius + minFromColumns;
+                        float colHalf = Mathf.Max(0f, ctx.Columns[c].SideLength) * 0.5f;
+                        float required = baseRadius + colHalf + minFromColumns;
                         float dist = Vector2.Distance(basePosXZ, colPosXZ);
                         if (dist < required)
                         {

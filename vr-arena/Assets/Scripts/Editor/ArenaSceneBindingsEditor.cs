@@ -79,7 +79,7 @@ namespace VRArena.ArenaAuthoring
                 for (int i = 0; i < bindings.SpawnBases.Count; i++)
                 {
                     ArenaSpawnBaseMarker marker = bindings.SpawnBases[i];
-                    if (marker != null)
+                    if (marker != null && !IsCornerTransform(bindings, marker.transform))
                     {
                         toRecord.Add(marker.transform);
                     }
@@ -91,7 +91,7 @@ namespace VRArena.ArenaAuthoring
                 for (int i = 0; i < bindings.Columns.Count; i++)
                 {
                     ArenaTrackingColumnMarker marker = bindings.Columns[i];
-                    if (marker != null)
+                    if (marker != null && !IsCornerTransform(bindings, marker.transform))
                     {
                         toRecord.Add(marker.transform);
                     }
@@ -102,6 +102,21 @@ namespace VRArena.ArenaAuthoring
             {
                 Undo.RecordObjects(toRecord.ToArray(), "Apply Arena Layout");
             }
+        }
+
+        private static bool IsCornerTransform(ArenaSceneBindings bindings, Transform candidate)
+        {
+            if (bindings == null || candidate == null)
+            {
+                return false;
+            }
+
+            if (bindings.CornerA != null && bindings.CornerA.transform == candidate)
+            {
+                return true;
+            }
+
+            return bindings.CornerB != null && bindings.CornerB.transform == candidate;
         }
 
         private static void DrawComputedInfo(ArenaSceneBindings bindings)

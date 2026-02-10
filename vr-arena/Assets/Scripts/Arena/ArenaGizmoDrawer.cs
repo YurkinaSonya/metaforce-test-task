@@ -76,8 +76,8 @@ namespace VRArena.ArenaAuthoring
                 for (int i = 0; i < ctx.Columns.Count; i++)
                 {
                     Vector3 pos = ctx.Columns[i].Position;
-                    float radius = ctx.Columns[i].Radius;
-                    Gizmos.DrawWireSphere(new Vector3(pos.x, y, pos.z), radius);
+                    float size = ctx.Columns[i].SideLength;
+                    Gizmos.DrawWireCube(new Vector3(pos.x, y, pos.z), new Vector3(size, 0.05f, size));
                 }
             }
         }

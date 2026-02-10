@@ -25,6 +25,46 @@ namespace VRArena.ArenaAuthoring
             return ComputeSpawnBaseTarget(profile, boundsRect, team, slot);
         }
 
+        public static Vector3 GetNearestCornerXZ(Rect rect, Vector3 reference, float y)
+        {
+            Vector3 a = new Vector3(rect.xMin, y, rect.yMin);
+            Vector3 b = new Vector3(rect.xMax, y, rect.yMin);
+            Vector3 c = new Vector3(rect.xMax, y, rect.yMax);
+            Vector3 d = new Vector3(rect.xMin, y, rect.yMax);
+
+            Vector3 nearest = a;
+            float best = (reference - a).sqrMagnitude;
+
+            float distB = (reference - b).sqrMagnitude;
+            if (distB < best)
+            {
+                best = distB;
+                nearest = b;
+            }
+
+            float distC = (reference - c).sqrMagnitude;
+            if (distC < best)
+            {
+                best = distC;
+                nearest = c;
+            }
+
+            float distD = (reference - d).sqrMagnitude;
+            if (distD < best)
+            {
+                nearest = d;
+            }
+
+            return nearest;
+        }
+
+        public static Vector3 GetCornerTargetXZ(Rect rect, Vector3 cornerAWorld, Vector3 cornerBWorld, ArenaCornerId cornerId, float y)
+        {
+            Vector3 reference = cornerId == ArenaCornerId.A ? cornerAWorld : cornerBWorld;
+            reference.y = y;
+            return GetNearestCornerXZ(rect, reference, y);
+        }
+
         public static LayoutTarget ComputeSpawnBaseTarget(ArenaProfile profile, Rect boundsRect, ArenaCornerId team, ArenaSpawnSlot slot)
         {
             Vector2 size = profile != null ? profile.SpawnBaseSize : Vector2.zero;
