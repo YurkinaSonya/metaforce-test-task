@@ -71,7 +71,7 @@ namespace VRArena.ArenaAuthoring
 
             if (profile.LayoutMode == LayoutMode.WithColumns)
             {
-                ArenaValidationContext ctx = new ArenaValidationContext(profile, Bindings, false);
+                ArenaValidationContext ctx = new ArenaValidationContext(profile, Bindings, false, false);
                 Gizmos.color = ColumnColor;
                 for (int i = 0; i < ctx.Columns.Count; i++)
                 {

@@ -35,6 +35,8 @@ namespace VRArena.ArenaAuthoring
             List<Vector3> basePositions = new List<Vector3>(bases.Count);
             List<Vector2> baseSizes = new List<Vector2>(bases.Count);
 
+            bool recordUndo = ctx.ApplyOverrides && ctx.EditorFull && !Application.isPlaying;
+
             for (int i = 0; i < bases.Count; i++)
             {
                 ArenaSpawnBaseMarker baseMarker = bases[i];
@@ -42,6 +44,11 @@ namespace VRArena.ArenaAuthoring
                 {
                     report.Add(new ValidationIssue(ValidationSeverity.Error, "SPAWN_BASE_REF_NULL", "Spawn base marker is null.", ctx.Bindings));
                     continue;
+                }
+
+                if (ctx.ApplyOverrides)
+                {
+                    baseMarker.ApplyOverrideScale(recordUndo);
                 }
 
                 Vector3 pos = baseMarker.transform.position;

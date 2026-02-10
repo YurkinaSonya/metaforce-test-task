@@ -14,6 +14,7 @@ namespace VRArena.ArenaAuthoring
         public ArenaProfile Profile { get; }
         public ArenaSceneBindings Bindings { get; }
         public bool EditorFull { get; }
+        public bool ApplyOverrides { get; }
         public bool IsConfigured { get; }
         public Rect RawBoundsXZ { get; }
         public Rect InsetBoundsXZ { get; }
@@ -24,11 +25,12 @@ namespace VRArena.ArenaAuthoring
         public bool UsingColumnMarkers { get; private set; }
         public bool UsingColumnPreset { get; private set; }
 
-        public ArenaValidationContext(ArenaProfile profile, ArenaSceneBindings bindings, bool editorFull)
+        public ArenaValidationContext(ArenaProfile profile, ArenaSceneBindings bindings, bool editorFull, bool applyOverrides)
         {
             Profile = profile;
             Bindings = bindings;
             EditorFull = editorFull;
+            ApplyOverrides = applyOverrides;
 
             if (profile == null || bindings == null)
             {
