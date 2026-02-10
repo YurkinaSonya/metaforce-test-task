@@ -35,10 +35,50 @@ namespace VRArena.ArenaAuthoring
             return ArenaMath.RectFromCenterSizeXZ(transform.position, size);
         }
 
+        public bool ApplyOverrideScale(bool recordUndo)
+        {
+            if (!useOverrideSize)
+            {
+                return false;
+            }
+
+            Vector3 current = transform.localScale;
+            Vector3 target = new Vector3(overrideSize.x, current.y, overrideSize.y);
+            if (Approximately(current, target))
+            {
+                return false;
+            }
+
+#if UNITY_EDITOR
+            if (recordUndo)
+            {
+                UnityEditor.Undo.RecordObject(transform, "Apply Spawn Base Override Size");
+            }
+#endif
+
+            transform.localScale = target;
+
+#if UNITY_EDITOR
+            if (recordUndo)
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+            }
+#endif
+
+            return true;
+        }
+
         public void PlaceAt(Vector3 worldPos, Quaternion worldRot)
         {
             transform.position = worldPos;
             transform.rotation = worldRot;
+        }
+
+        private static bool Approximately(Vector3 a, Vector3 b)
+        {
+            return Mathf.Abs(a.x - b.x) < 0.0001f &&
+                   Mathf.Abs(a.y - b.y) < 0.0001f &&
+                   Mathf.Abs(a.z - b.z) < 0.0001f;
         }
     }
 }

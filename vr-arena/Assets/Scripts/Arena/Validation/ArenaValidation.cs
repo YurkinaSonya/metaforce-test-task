@@ -18,6 +18,11 @@
 
         public static ValidationReport Validate(ArenaProfile profile, ArenaSceneBindings bindings, bool editorFull = true)
         {
+            return Validate(profile, bindings, editorFull, false);
+        }
+
+        public static ValidationReport Validate(ArenaProfile profile, ArenaSceneBindings bindings, bool editorFull, bool applyOverrides)
+        {
             ValidationReport report = new ValidationReport();
 
             if (profile == null)
@@ -43,7 +48,7 @@
                     "ArenaSceneBindings.Profile is not assigned.", bindings));
             }
 
-            ArenaValidationContext ctx = new ArenaValidationContext(profile, bindings, editorFull);
+            ArenaValidationContext ctx = new ArenaValidationContext(profile, bindings, editorFull, applyOverrides);
             for (int i = 0; i < Validators.Length; i++)
             {
                 Validators[i].Validate(profile, ctx, report);
