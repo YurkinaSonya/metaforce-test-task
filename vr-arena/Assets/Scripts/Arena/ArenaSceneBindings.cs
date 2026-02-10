@@ -163,7 +163,6 @@ namespace VRArena.ArenaAuthoring
                         marker.ApplyOverrideScale(profile, false);
                         ArenaLayoutMath.LayoutTarget target = targets[i];
                         Vector3 pos = target.Position;
-                        pos.y = y;
 
                         float size = Mathf.Max(0f, marker.GetSideLength(profile));
                         float half = size * 0.5f;
@@ -180,12 +179,30 @@ namespace VRArena.ArenaAuthoring
                             pos = ArenaLayoutMath.ClampPointToRectXZ(pos, allowed);
                         }
 
+                        float halfHeight = marker.transform.lossyScale.y * 0.5f;
+                        pos.y = y + halfHeight;
+
                         marker.PlaceAt(pos, marker.transform.rotation);
                     }
                 }
             }
 
             return ValidateAndCache(true);
+        }
+
+        private bool IsCornerTransform(Transform candidate)
+        {
+            if (candidate == null)
+            {
+                return false;
+            }
+
+            if (cornerA != null && cornerA.transform == candidate)
+            {
+                return true;
+            }
+
+            return cornerB != null && cornerB.transform == candidate;
         }
 
         public ValidationReport ValidateAndCache(bool editorFull)

@@ -141,8 +141,9 @@ namespace VRArena.ArenaAuthoring
 
             if (profile.ColumnPreset == ColumnPreset.Offset2)
             {
-                Vector2 offset = profile.ColumnPresetOffset;
-                Vector3 off3 = new Vector3(offset.x, 0f, offset.y);
+                bool longIsX = boundsRect.width >= boundsRect.height;
+                float offset = profile.ColumnPresetOffset.x;
+                Vector3 off3 = longIsX ? new Vector3(offset, 0f, 0f) : new Vector3(0f, 0f, offset);
                 targets.Add(new LayoutTarget(center + off3, Quaternion.identity));
                 targets.Add(new LayoutTarget(center - off3, Quaternion.identity));
                 return 2;
