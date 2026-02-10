@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45716780b4aa90f43a2e133f30d58d1c, type: 3}
   m_Name: TestArenaProfile
   m_EditorClassIdentifier: 
-  profileId: Default
+  profileId: 1
   layoutMode: 0
   expectedPlaySize: {x: 10, y: 20}
   safetyInset: 0.25
@@ -25,4 +25,4 @@ MonoBehaviour:
   columnPreset: 0
   columnFootprintRadius: 0.25
   columnPresetOffset: {x: 2, y: 0}
-  warnOnLongSightlines: 0
+  warnOnLongSightlines: 1
