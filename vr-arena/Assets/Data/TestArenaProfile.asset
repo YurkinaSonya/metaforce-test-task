@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TestArenaProfile
   m_EditorClassIdentifier: 
   profileId: 1
-  layoutMode: 0
+  layoutMode: 1
   expectedPlaySize: {x: 10, y: 20}
   safetyInset: 0.25
   sizeToleranceMeters: 0.1
@@ -22,7 +22,7 @@ MonoBehaviour:
   minSpawnDistanceFromBounds: 0
   minSpawnDistanceFromColumns: 0.5
   minDistanceBetweenBases: 0.5
-  columnPreset: 0
-  columnFootprintRadius: 0.25
+  columnPreset: 2
+  columnFootprintSize: 0.25
   columnPresetOffset: {x: 2, y: 0}
   warnOnLongSightlines: 1
