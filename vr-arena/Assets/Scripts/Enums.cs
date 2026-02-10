@@ -36,4 +36,16 @@ namespace VRArena
         Warning,
         Error
     }
+
+    public enum ArenaCornerId
+    {
+        A,
+        B
+    }
+
+    public enum ArenaSpawnSlot
+    {
+        Left,
+        Right
+    }
 }
