@@ -27,20 +27,16 @@ namespace VRArena.ArenaAuthoring
         {
             serializedObject.Update();
 
-            EditorGUILayout.LabelField("Profile", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(profileProp);
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Arena Corners", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(cornerAProp);
             EditorGUILayout.PropertyField(cornerBProp);
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Spawn Bases", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(spawnBasesProp, true);
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Columns", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(columnTransformsProp, true);
 
             serializedObject.ApplyModifiedProperties();

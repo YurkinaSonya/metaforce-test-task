@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45716780b4aa90f43a2e133f30d58d1c, type: 3}
+  m_Name: TestArenaProfile
+  m_EditorClassIdentifier: 
+  profileId: Default
+  layoutMode: 0
+  expectedPlaySize: {x: 10, y: 20}
+  safetyInset: 0.25
+  sizeToleranceMeters: 0.1
+  spawnBaseSize: {x: 2, y: 3}
+  spawnBaseSizeTolerance: 0.1
+  minSpawnDistanceFromBounds: 0.5
+  minSpawnDistanceFromColumns: 0.5
+  minDistanceBetweenBases: 0.5
+  columnPreset: 0
+  columnFootprintRadius: 0.25
+  columnPresetOffset: {x: 2, y: 0}
+  warnOnLongSightlines: 0
