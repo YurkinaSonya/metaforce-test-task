@@ -47,6 +47,7 @@ namespace VRArena.Tools.Authoring
             {
                 BuildRuntimeData(root, bindings);
                 CopyBlockout(root, bindings.BlockoutRoot);
+                BuildFloorAndWalls(root, bindings, 3f);
 
                 PrefabUtility.SaveAsPrefabAsset(root, path);
                 EditorUtility.DisplayDialog("Arena Baker", "Arena prefab baked successfully.", "OK");
@@ -113,6 +114,100 @@ namespace VRArena.Tools.Authoring
             blockoutCopy.name = blockoutRoot.name;
             StripAuthoringComponents(blockoutCopy);
         }
+
+        private static void BuildFloorAndWalls(GameObject root, ArenaSceneBindings bindings, float wallHeight)
+        {
+            if (root == null || bindings == null || !bindings.IsConfigured())
+            {
+                return;
+            }
+
+            Rect rawBounds = bindings.GetRawBoundsRectXZ();
+            if (rawBounds.width <= 0f || rawBounds.height <= 0f)
+            {
+                return;
+            }
+
+            float y = bindings.GetReferenceY();
+            Material floorMat = bindings.FloorMaterial;
+            Material wallMat = bindings.WallMaterial;
+            Vector3 center = new Vector3(rawBounds.center.x, y + wallHeight * 0.5f, rawBounds.center.y);
+
+            GameObject floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            floor.name = "ArenaFloor";
+            floor.transform.SetParent(root.transform, false);
+            floor.transform.position = new Vector3(rawBounds.center.x, y, rawBounds.center.y);
+            floor.transform.rotation = Quaternion.identity;
+            floor.transform.localScale = new Vector3(rawBounds.width / 10f, 1f, rawBounds.height / 10f);
+            RemoveColliderIfAny(floor);
+            ApplyMaterial(floor, floorMat);
+
+            GameObject wallsRoot = new GameObject("ArenaWalls");
+            wallsRoot.transform.SetParent(root.transform, false);
+
+            CreateWall(wallsRoot.transform, "Wall_North", rawBounds.width, wallHeight,
+                new Vector3(rawBounds.center.x, y + wallHeight * 0.5f, rawBounds.yMax),
+                center, wallMat);
+
+            CreateWall(wallsRoot.transform, "Wall_South", rawBounds.width, wallHeight,
+                new Vector3(rawBounds.center.x, y + wallHeight * 0.5f, rawBounds.yMin),
+                center, wallMat);
+
+            CreateWall(wallsRoot.transform, "Wall_East", rawBounds.height, wallHeight,
+                new Vector3(rawBounds.xMax, y + wallHeight * 0.5f, rawBounds.center.y),
+                center, wallMat);
+
+            CreateWall(wallsRoot.transform, "Wall_West", rawBounds.height, wallHeight,
+                new Vector3(rawBounds.xMin, y + wallHeight * 0.5f, rawBounds.center.y),
+                center, wallMat);
+        }
+
+        private static void CreateWall(Transform parent, string name, float width, float height, Vector3 position, Vector3 lookAt, Material mat)
+        {
+            if (width <= 0f || height <= 0f)
+            {
+                return;
+            }
+
+            GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            wall.name = name;
+            wall.transform.SetParent(parent, false);
+            wall.transform.position = position;
+            Vector3 dir = (lookAt - position);
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.0001f)
+            {
+                dir = Vector3.forward;
+            }
+            wall.transform.rotation = Quaternion.LookRotation(-dir.normalized, Vector3.up);
+            wall.transform.localScale = new Vector3(width, height, 1f);
+            RemoveColliderIfAny(wall);
+            ApplyMaterial(wall, mat);
+        }
+
+        private static void RemoveColliderIfAny(GameObject go)
+        {
+            Collider col = go.GetComponent<Collider>();
+            if (col != null)
+            {
+                Object.DestroyImmediate(col);
+            }
+        }
+
+        private static void ApplyMaterial(GameObject go, Material mat)
+        {
+            if (go == null || mat == null)
+            {
+                return;
+            }
+
+            Renderer r = go.GetComponent<Renderer>();
+            if (r != null)
+            {
+                r.sharedMaterial = mat;
+            }
+        }
+
 
         private static void StripAuthoringComponents(GameObject root)
         {

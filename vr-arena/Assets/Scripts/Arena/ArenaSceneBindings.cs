@@ -32,6 +32,8 @@ namespace VRArena.ArenaAuthoring
         [Header("Bake")]
         [FormerlySerializedAs("blockoutRoot")]
         [SerializeField] private ArenaBlockoutRoot blockoutRoot;
+        [SerializeField] private Material floorMaterial;
+        [SerializeField] private Material wallMaterial;
 
         [NonSerialized] private ValidationReport lastValidationReport;
 
@@ -41,6 +43,8 @@ namespace VRArena.ArenaAuthoring
         public List<ArenaSpawnBaseMarker> SpawnBases => spawnBases;
         public List<ArenaTrackingColumnMarker> Columns => columns;
         public ArenaBlockoutRoot BlockoutRoot { get => blockoutRoot; set => blockoutRoot = value; }
+        public Material FloorMaterial { get => floorMaterial; set => floorMaterial = value; }
+        public Material WallMaterial { get => wallMaterial; set => wallMaterial = value; }
         public ValidationReport LastValidationReport => lastValidationReport;
 
         public bool IsConfigured()
