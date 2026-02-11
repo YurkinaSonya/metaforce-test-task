@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using VRArena.ArenaAuthoring;
 
-namespace VRArena.ArenaAuthoring
+namespace VRArena.Tools.Authoring
 {
     [CustomEditor(typeof(ArenaSceneBindings))]
     public class ArenaSceneBindingsEditor : Editor
@@ -14,6 +15,7 @@ namespace VRArena.ArenaAuthoring
         private SerializedProperty cornerBProp;
         private SerializedProperty spawnBasesProp;
         private SerializedProperty columnsProp;
+        private SerializedProperty blockoutRootProp;
 
         private void OnEnable()
         {
@@ -22,6 +24,7 @@ namespace VRArena.ArenaAuthoring
             cornerBProp = serializedObject.FindProperty("cornerB");
             spawnBasesProp = serializedObject.FindProperty("spawnBases");
             columnsProp = serializedObject.FindProperty("columns");
+            blockoutRootProp = serializedObject.FindProperty("blockoutRoot");
         }
 
         public override void OnInspectorGUI()
@@ -44,16 +47,27 @@ namespace VRArena.ArenaAuthoring
             EditorGUILayout.LabelField("Columns", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(columnsProp, true);
 
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Bake", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(blockoutRootProp);
+
             serializedObject.ApplyModifiedProperties();
 
             ArenaSceneBindings bindings = (ArenaSceneBindings)target;
+            DrawProfileSummary(bindings);
             DrawComputedInfo(bindings);
             DrawValidationReport(bindings);
 
             EditorGUILayout.Space();
-            if (GUILayout.Button("Validate Now"))
+            if (GUILayout.Button("Validate Now (Full)"))
             {
                 bindings.ValidateAndCache(true);
+                Repaint();
+            }
+
+            if (GUILayout.Button("Bake Arena Prefab..."))
+            {
+                ArenaBaker.BakePrefab(bindings);
                 Repaint();
             }
 
@@ -119,6 +133,25 @@ namespace VRArena.ArenaAuthoring
             return bindings.CornerB != null && bindings.CornerB.transform == candidate;
         }
 
+        private static void DrawProfileSummary(ArenaSceneBindings bindings)
+        {
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Profile Summary", EditorStyles.boldLabel);
+
+            if (bindings == null || bindings.Profile == null)
+            {
+                EditorGUILayout.HelpBox("ArenaProfile is not assigned.", MessageType.Warning);
+                return;
+            }
+
+            ArenaProfile profile = bindings.Profile;
+            EditorGUILayout.LabelField("Profile", profile.name);
+            EditorGUILayout.LabelField("Expected Size (m)", $"{profile.ExpectedPlaySize.x:F2} x {profile.ExpectedPlaySize.y:F2}");
+            EditorGUILayout.LabelField("Safety Inset (m)", profile.SafetyInset.ToString("F2"));
+            EditorGUILayout.LabelField("Layout Mode", profile.LayoutMode.ToString());
+            EditorGUILayout.LabelField("Column Preset", profile.ColumnPreset.ToString());
+        }
+
         private static void DrawComputedInfo(ArenaSceneBindings bindings)
         {
             EditorGUILayout.Space();
@@ -178,7 +211,16 @@ namespace VRArena.ArenaAuthoring
                         break;
                 }
 
+                EditorGUILayout.BeginVertical("box");
                 EditorGUILayout.HelpBox($"{issue.Code}: {issue.Message}", type);
+                if (issue.Context != null)
+                {
+                    if (GUILayout.Button("Ping Context"))
+                    {
+                        EditorGUIUtility.PingObject(issue.Context);
+                    }
+                }
+                EditorGUILayout.EndVertical();
             }
         }
     }

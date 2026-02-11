@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace VRArena.ArenaAuthoring
 {
@@ -9,6 +10,7 @@ namespace VRArena.ArenaAuthoring
     - Create an ArenaProfile asset via CreateAssetMenu.
     - Assign it to ArenaSceneBindings on a scene object.
     - Assign existing corner markers, spawn base markers, and optional column markers.
+    - Assign a blockout root that contains only blockout props (not markers).
     - Use "Apply Layout" to auto-place bases/columns, and "Validate Now" to verify.
     */
     [ExecuteAlways]
@@ -27,6 +29,10 @@ namespace VRArena.ArenaAuthoring
         [Header("Columns")]
         [SerializeField] private List<ArenaTrackingColumnMarker> columns = new List<ArenaTrackingColumnMarker>();
 
+        [Header("Bake")]
+        [FormerlySerializedAs("blockoutRoot")]
+        [SerializeField] private ArenaBlockoutRoot blockoutRoot;
+
         [NonSerialized] private ValidationReport lastValidationReport;
 
         public ArenaProfile Profile { get => profile; set => profile = value; }
@@ -34,6 +40,7 @@ namespace VRArena.ArenaAuthoring
         public ArenaCornerMarker CornerB { get => cornerB; set => cornerB = value; }
         public List<ArenaSpawnBaseMarker> SpawnBases => spawnBases;
         public List<ArenaTrackingColumnMarker> Columns => columns;
+        public ArenaBlockoutRoot BlockoutRoot { get => blockoutRoot; set => blockoutRoot = value; }
         public ValidationReport LastValidationReport => lastValidationReport;
 
         public bool IsConfigured()
