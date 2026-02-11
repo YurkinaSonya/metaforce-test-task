@@ -16,6 +16,8 @@ namespace VRArena.Tools.Authoring
         private SerializedProperty spawnBasesProp;
         private SerializedProperty columnsProp;
         private SerializedProperty blockoutRootProp;
+        private SerializedProperty floorMaterialProp;
+        private SerializedProperty wallMaterialProp;
 
         private void OnEnable()
         {
@@ -25,6 +27,8 @@ namespace VRArena.Tools.Authoring
             spawnBasesProp = serializedObject.FindProperty("spawnBases");
             columnsProp = serializedObject.FindProperty("columns");
             blockoutRootProp = serializedObject.FindProperty("blockoutRoot");
+            floorMaterialProp = serializedObject.FindProperty("floorMaterial");
+            wallMaterialProp = serializedObject.FindProperty("wallMaterial");
         }
 
         public override void OnInspectorGUI()
@@ -50,6 +54,8 @@ namespace VRArena.Tools.Authoring
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("Bake", EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(blockoutRootProp);
+            EditorGUILayout.PropertyField(floorMaterialProp);
+            EditorGUILayout.PropertyField(wallMaterialProp);
 
             serializedObject.ApplyModifiedProperties();
 
