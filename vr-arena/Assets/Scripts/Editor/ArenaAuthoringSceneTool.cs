@@ -51,6 +51,12 @@ namespace VRArena.Tools.Authoring
                     hasMarkers = true;
                     break;
                 }
+
+                if (ArenaAuthoringEditorUtil.TryGetBindingsForBlockout(go.transform, out _, out _))
+                {
+                    hasMarkers = true;
+                    break;
+                }
             }
 
             UnityEditor.Tools.hidden = hasMarkers;
@@ -91,6 +97,12 @@ namespace VRArena.Tools.Authoring
                 if (column != null)
                 {
                     HandleColumn(column);
+                    continue;
+                }
+
+                if (ArenaAuthoringEditorUtil.TryGetBindingsForBlockout(go.transform, out ArenaSceneBindings bindings, out _))
+                {
+                    HandleBlockout(go, bindings);
                 }
             }
         }
@@ -228,6 +240,57 @@ namespace VRArena.Tools.Authoring
             DrawColumnFootprint(marker, profile, clamped, !clampedToBounds && !pushedFromBase, label);
         }
 
+        private static void HandleBlockout(GameObject go, ArenaSceneBindings bindings)
+        {
+            if (go == null || bindings == null || !bindings.IsConfigured())
+            {
+                return;
+            }
+
+            Rect boundsRect = bindings.GetRawBoundsRectXZ();
+
+            Vector3 current = go.transform.position;
+            Bounds worldBounds;
+            bool hasBounds = TryGetWorldBounds(go, out worldBounds);
+            Vector3 boundsCenter = hasBounds ? worldBounds.center : current;
+            Vector3 pivotToCenter = boundsCenter - current;
+
+            EditorGUI.BeginChangeCheck();
+            Vector3 desired = Handles.PositionHandle(current, go.transform.rotation);
+            if (!EditorGUI.EndChangeCheck())
+            {
+                DrawBlockoutFootprint(boundsRect, current, pivotToCenter, hasBounds, worldBounds, true, string.Empty);
+                return;
+            }
+
+            Vector3 desiredCenter = desired + pivotToCenter;
+            Vector2 extentsXZ = hasBounds ? new Vector2(worldBounds.extents.x, worldBounds.extents.z) : Vector2.zero;
+            Rect clampRect = new Rect(
+                boundsRect.xMin + extentsXZ.x,
+                boundsRect.yMin + extentsXZ.y,
+                boundsRect.width - extentsXZ.x * 2f,
+                boundsRect.height - extentsXZ.y * 2f
+            );
+            if (clampRect.width <= 0f || clampRect.height <= 0f)
+            {
+                clampRect = boundsRect;
+            }
+
+            Vector3 clampedCenter = ArenaLayoutMath.ClampPointToRectXZ(desiredCenter, clampRect);
+            bool clampedToBounds = (clampedCenter - desiredCenter).sqrMagnitude > 0.000001f;
+
+            Vector3 newPos = clampedCenter - pivotToCenter;
+            newPos.y = desired.y;
+            if ((newPos - current).sqrMagnitude > 0.000001f)
+            {
+                Undo.RecordObject(go.transform, "Move Blockout");
+                go.transform.position = newPos;
+            }
+
+            string label = clampedToBounds ? "clamped to arena bounds" : string.Empty;
+            DrawBlockoutFootprint(boundsRect, newPos, pivotToCenter, hasBounds, worldBounds, !clampedToBounds, label);
+        }
+
         private static void DrawSpawnFootprint(ArenaSpawnBaseMarker marker, ArenaProfile profile, Vector3 center, bool valid, string label)
         {
             Vector2 size = marker.GetSize(profile);
@@ -239,6 +302,21 @@ namespace VRArena.Tools.Authoring
         {
             float size = marker.GetSideLength(profile);
             Rect rect = new Rect(center.x - size * 0.5f, center.z - size * 0.5f, size, size);
+            DrawRect(rect, center.y, valid, label);
+        }
+
+        private static void DrawBlockoutFootprint(Rect boundsRect, Vector3 pivot, Vector3 pivotToCenter, bool hasBounds, Bounds worldBounds, bool valid, string label)
+        {
+            if (!hasBounds)
+            {
+                Rect pointRect = new Rect(pivot.x - 0.1f, pivot.z - 0.1f, 0.2f, 0.2f);
+                DrawRect(pointRect, pivot.y, valid, label);
+                return;
+            }
+
+            Vector3 center = pivot + pivotToCenter;
+            Vector2 extents = new Vector2(worldBounds.extents.x, worldBounds.extents.z);
+            Rect rect = new Rect(center.x - extents.x, center.z - extents.y, extents.x * 2f, extents.y * 2f);
             DrawRect(rect, center.y, valid, label);
         }
 
@@ -299,6 +377,59 @@ namespace VRArena.Tools.Authoring
             }
 
             return result;
+        }
+
+        private static bool TryGetWorldBounds(GameObject go, out Bounds bounds)
+        {
+            bounds = new Bounds();
+            bool hasBounds = false;
+
+            Renderer[] renderers = go.GetComponentsInChildren<Renderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                Renderer r = renderers[i];
+                if (r == null)
+                {
+                    continue;
+                }
+
+                if (!hasBounds)
+                {
+                    bounds = r.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(r.bounds);
+                }
+            }
+
+            if (hasBounds)
+            {
+                return true;
+            }
+
+            Collider[] colliders = go.GetComponentsInChildren<Collider>(true);
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                Collider c = colliders[i];
+                if (c == null)
+                {
+                    continue;
+                }
+
+                if (!hasBounds)
+                {
+                    bounds = c.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(c.bounds);
+                }
+            }
+
+            return hasBounds;
         }
     }
 }
