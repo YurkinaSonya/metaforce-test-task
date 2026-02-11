@@ -71,6 +71,40 @@ namespace VRArena.Tools.Authoring
 
             return false;
         }
+
+        public static bool TryGetBindingsForBlockout(Transform candidate, out ArenaSceneBindings bindings, out ArenaBlockoutRoot blockoutRoot)
+        {
+            bindings = null;
+            blockoutRoot = null;
+            if (candidate == null)
+            {
+                return false;
+            }
+
+            blockoutRoot = candidate.GetComponentInParent<ArenaBlockoutRoot>();
+            if (blockoutRoot == null)
+            {
+                return false;
+            }
+
+            ArenaSceneBindings[] all = GetBindings();
+            for (int i = 0; i < all.Length; i++)
+            {
+                ArenaSceneBindings b = all[i];
+                if (b == null)
+                {
+                    continue;
+                }
+
+                if (b.BlockoutRoot == blockoutRoot)
+                {
+                    bindings = b;
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 }
 #endif
