@@ -841,6 +841,8 @@ MonoBehaviour:
   - {fileID: 3812054985554403954}
   - {fileID: 1370658583}
   blockoutRoot: {fileID: 4566385149969840147}
+  floorMaterial: {fileID: 2100000, guid: 8f710f2e0e040104997eefd1ccc4bd77, type: 2}
+  wallMaterial: {fileID: 2100000, guid: 3dfd91b558a2da041bf06b8c97b351ed, type: 2}
 --- !u!4 &445502517
 Transform:
   m_ObjectHideFlags: 0
